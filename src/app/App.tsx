@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Login } from "./Login";
 import { SignUp } from "./SignUp";
 import { RecuperarSenha } from "./RecuperarSenha";
+import { RedefinirSenha } from "./RedefinirSenha";
 import { Dashboard } from "./Dashboard";
 import { PainelAdministrativo } from "./PainelAdministrativo";
 import { DetailSolicitacao } from "./DetailSolicitacao";
@@ -18,6 +19,7 @@ export default function App() {
                     <Route path="/" element={<PublicRoute><Login /></PublicRoute>} />
                     <Route path="/cadastro" element={<PublicRoute><SignUp /></PublicRoute>} />
                     <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+                    <Route path="/redefinir-senha" element={<PublicRoute><RedefinirSenha /></PublicRoute>} />
                     <Route path="/formulario" element={<PublicRoute><Formulario /></PublicRoute>} />
 
                     <Route
