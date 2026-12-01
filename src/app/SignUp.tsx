@@ -33,7 +33,7 @@ export function SignUp() {
             normalizedName.length >= 1 &&
             normalizedName.length <= 50 &&
             words.length >= 2 &&
-            /^[\p{L}\s]+$/u.test(normalizedName)
+            /^[\p{L}]+(?:[-'’][\p{L}]+)*(?:\s+[\p{L}]+(?:[-'’][\p{L}]+)*)+$/u.test(normalizedName)
         );
     };
 
@@ -49,7 +49,7 @@ export function SignUp() {
         if (!nomeCompleto.trim()) {
             newErrors.nomeCompleto = 'Nome completo é obrigatório';
         } else if (!validateName(nomeCompleto)) {
-            newErrors.nomeCompleto = 'Informe nome e sobrenome, usando apenas letras, com até 50 caracteres';
+            newErrors.nomeCompleto = 'Informe nome e sobrenome, usando letras, hífen ou apóstrofo, com até 50 caracteres';
         }
 
         if (!email) {
@@ -86,7 +86,7 @@ export function SignUp() {
         setLoading(true);
 
         try {
-            const response = await authService.register(nomeCompleto, matricula, email, senha);
+            const response = await authService.register(nomeCompleto.trim().replace(/\s+/g, " "), matricula, email, senha);
             toast.success(response.message || 'Cadastro realizado com sucesso!');
 
             setTimeout(() => navigate("/"), TIMINGS.REDIRECT_DELAY);

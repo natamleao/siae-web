@@ -1,21 +1,17 @@
 export type Permissao = "ADMIN" | "ALUNO" | "TECNICO" | "ASSISTENTE" | "ALUNO_ADMIN";
 
-export interface LoginResponse {
-  token: string;
-  user: {
-    id: string;
-    email: string;
-    matricula?: string;
-    permissao: Permissao;
-  };
-  message?: string;
-}
-
 export interface User {
-  id: string;
+  id: number;
   email: string;
   matricula?: string;
   permissao: Permissao;
+}
+
+export interface LoginResponse {
+  success: boolean;
+  token: string;
+  user: User;
+  message?: string;
 }
 
 export interface RegisterResponse {
