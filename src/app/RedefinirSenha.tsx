@@ -1,15 +1,20 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { InputField } from "../components/Input";
 import { AUTH } from "../config/constants";
+import { authService } from "../services/authService";
 
 export function RedefinirSenha() {
+    const [searchParams] = useSearchParams();
+    const token = searchParams.get("token") ?? "";
+
     const [password, setPassword] = useState("");
     const [confirmation, setConfirmation] = useState("");
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [notice, setNotice] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const validate = () => {
         const nextErrors: Record<string, string> = {};
@@ -17,7 +22,7 @@ export function RedefinirSenha() {
         if (!password) {
             nextErrors.password = "A nova senha é obrigatória";
         } else if (!password.trim() || !AUTH.PASSWORD_REGEX.test(password)) {
-            nextErrors.password = "Senha deve ter no mínimo 8 caracteres.";
+            nextErrors.password = "Senha deve ter de 8 a 16 caracteres, com letra maiúscula, minúscula, número e caractere especial.";
         }
 
         if (!confirmation) {
@@ -30,12 +35,35 @@ export function RedefinirSenha() {
         return Object.keys(nextErrors).length === 0;
     };
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setNotice("");
 
-        if (validate()) {
-            setNotice("As senhas estão válidas. A alteração será concluída quando a API for integrada.");
+        if (!token) {
+            setNotice("Link de redefinição inválido ou sem token. Solicite um novo link.");
+            return;
+        }
+
+        if (!validate()) {
+            return;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+            const response = await authService.resetPassword(token, password);
+            setNotice(response.message || "Senha redefinida com sucesso. Você já pode entrar com a nova senha.");
+            setPassword("");
+            setConfirmation("");
+            setErrors({});
+        } catch (error) {
+            setNotice(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível redefinir a senha. Tente novamente."
+            );
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -106,16 +134,17 @@ export function RedefinirSenha() {
                             </div>
 
                             {notice && (
-                                <p role="status" className="mt-3 text-sm text-[#073989]">
+                                <p role="status" aria-live="polite" className="mt-3 text-sm text-[#073989]">
                                     {notice}
                                 </p>
                             )}
 
                             <button
                                 type="submit"
-                                className="mt-5 self-center rounded-md bg-[#1058CC] px-7 py-2 font-semibold text-white transition-colors hover:bg-[#073989] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#073989]"
+                                disabled={isSubmitting}
+                                className="mt-5 self-center rounded-md bg-[#1058CC] px-7 py-2 font-semibold text-white transition-colors hover:bg-[#073989] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#073989] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                Redefinir senha
+                                {isSubmitting ? "Redefinindo..." : "Redefinir senha"}
                             </button>
 
                             <Link to="/" className="mt-3 self-center text-sm text-[#1058CC] hover:underline">
